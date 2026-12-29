@@ -26,7 +26,11 @@ BackupJob::BackupJob(BackupPlan &pBackupPlan, QString pDestinationPath, QString 
     , mKupDaemon(pKupDaemon)
 {
     mLogFile.setFileName(mLogFilePath);
-    mLogFile.open(QIODevice::WriteOnly | QIODevice::Truncate);
+    if (!mLogFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        qWarning("Kup: unable to open log file %s: %s",
+                 qPrintable(mLogFile.fileName()),
+                 qPrintable(mLogFile.errorString()));
+    }
     mLogStream.setDevice(&mLogFile);
 
     // Magic property that tells the job tracker the destination of this job.

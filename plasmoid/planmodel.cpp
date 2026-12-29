@@ -14,7 +14,9 @@
 #include <KFormat>
 #include <KIO/OpenUrlJob>
 #include <KNotificationJobUiDelegate>
+#if HAVE_WAYLAND
 #include <KWaylandExtras>
+#endif
 #include <KWindowSystem>
 
 PlanModel::PlanModel(QObject *parent)
@@ -126,24 +128,28 @@ void PlanModel::saveNewBackup(int pIdx)
 
 void PlanModel::purgeBackups(int pIdx)
 {
+#if HAVE_WAYLAND
     if (KWindowSystem::isPlatformWayland()) {
         KWaylandExtras::xdgActivationToken(nullptr, {}).then(this, [this, pIdx](const QString &pToken) {
             mDaemon.purgeBackups(pIdx + 1, pToken);
         });
-    } else {
-        mDaemon.purgeBackups(pIdx + 1, QString());
+        return;
     }
+#endif
+    mDaemon.purgeBackups(pIdx + 1, QString());
 }
 
 void PlanModel::browseBackup(int pIdx)
 {
+#if HAVE_WAYLAND
     if (KWindowSystem::isPlatformWayland()) {
         KWaylandExtras::xdgActivationToken(nullptr, {}).then(this, [this, pIdx](const QString &pToken) {
             mDaemon.browseBackup(pIdx + 1, pToken);
         });
-    } else {
-        mDaemon.browseBackup(pIdx + 1, QString());
+        return;
     }
+#endif
+    mDaemon.browseBackup(pIdx + 1, QString());
 }
 
 void PlanModel::openLogFile(int pIdx)

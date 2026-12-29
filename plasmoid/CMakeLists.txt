@@ -48,3 +48,11 @@ target_link_libraries(org.kde.kupapplet
     KF6::KIOFileWidgets
     KF6::WindowSystem
 )
+
+option(WITH_WAYLAND "Enable Wayland (KWaylandExtras) support" ON)
+
+if(WITH_WAYLAND)
+    target_compile_definitions(org.kde.kupapplet PRIVATE HAVE_WAYLAND=1)
+else()
+    target_compile_definitions(org.kde.kupapplet PRIVATE HAVE_WAYLAND=0)
+endif()
